@@ -66,15 +66,18 @@ export function CameraScreen() {
       </div>
 
       <div
-        className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-5 px-4 pt-8"
-        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.75rem)' }}
-      >
-        {/* 합성 결과(이미지 하단에 burn-in)와 같은 위치에서 미리보기가 되도록 컨트롤 패널 상단에 배치한다 */}
-        <TimestampOverlay selectedTagId={selectedTagId} className="w-full" />
-        <TagSelector selectedTagId={selectedTagId} onSelectTag={handleSelectTag} />
-        <CaptureButton onCapture={handleCapture} disabled={isCapturing} isCapturing={isCapturing} />
-        {error && <p className="text-xs text-red-600">{error.message}</p>}
-      </div>
+  className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-5 px-4 pt-8"
+  // pb를 1.75rem에서 2.5rem~3rem 정도로 넓혀서 버튼이 너무 바닥에 붙지 않게 조절
+  style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 2.5rem)' }} 
+>
+  {/* 1. 태그 선택과 타임스탬프를 위로 올림 */}
+  <TimestampOverlay selectedTagId={selectedTagId} className="w-full" />
+  <TagSelector selectedTagId={selectedTagId} onSelectTag={handleSelectTag} />
+  
+  {/* 2. 촬영 버튼을 가장 아래(여백 바로 위)로 배치 */}
+  <CaptureButton onCapture={handleCapture} disabled={isCapturing} isCapturing={isCapturing} />
+  {error && <p className="text-xs text-red-600">{error.message}</p>}
+</div>
 
       {result && (
         <PreviewModal
