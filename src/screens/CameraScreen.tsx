@@ -53,43 +53,48 @@ export function CameraScreen() {
   };
 
   return (
-    <main className="fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-white">
-      <Camera ref={videoRef} className="h-full w-full" initialFacingMode="environment" />
+  // 1. main을 flex 구조로 바꾸고 items-center, justify-center를 주어 카메라를 화면 중앙에 배치합니다.
+  <main className="fixed inset-0 h-[100dvh] w-screen overflow-hidden bg-black flex flex-col items-center justify-center">
+    
+    {/* 2. 카메라를 감싸는 영역 (비율 유지를 원하시면 aspect-video 등을 추가할 수 있습니다) */}
+    <div className="relative h-full w-full flex items-center justify-center">
+      <Camera ref={videoRef} className="h-full w-full object-cover" initialFacingMode="environment" />
+    </div>
 
-      {/* 카메라 전환 버튼(우상단, h-12)과 겹치지 않도록 그 아래쪽에 설치 배너·오프라인 토스트를 쌓는다 */}
-      <div
-        className="pointer-events-none absolute inset-x-3 z-40 flex flex-col gap-2"
-        style={{ top: 'calc(env(safe-area-inset-top, 0px) + 4.75rem)' }}
-      >
-        {offlineReady && <OfflineReadyToast onDismiss={dismissOfflineReady} />}
-        <InstallBanner />
-      </div>
+    {/* 우상단 알림 배너 영역 (기존 유지) */}
+    <div
+      className="pointer-events-none absolute inset-x-3 z-40 flex flex-col gap-2"
+      style={{ top: 'calc(env(safe-area-inset-top, 0px) + 4.75rem)' }}
+    >
+      {offlineReady && <OfflineReadyToast onDismiss={dismissOfflineReady} />}
+      <InstallBanner />
+    </div>
 
-      <div
-  className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-5 px-4 pt-8"
-  // pb를 1.75rem에서 2.5rem~3rem 정도로 넓혀서 버튼이 너무 바닥에 붙지 않게 조절
-  style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 2.5rem)' }} 
->
-  {/* 1. 태그 선택과 타임스탬프를 위로 올림 */}
-  <TimestampOverlay selectedTagId={selectedTagId} className="w-full" />
-  <TagSelector selectedTagId={selectedTagId} onSelectTag={handleSelectTag} />
-  
-  {/* 2. 촬영 버튼을 가장 아래(여백 바로 위)로 배치 */}
-  <CaptureButton onCapture={handleCapture} disabled={isCapturing} isCapturing={isCapturing} />
-  {error && <p className="text-xs text-red-600">{error.message}</p>}
-</div>
+    {/* 하단 컨트롤러 영역 (absolute로 카메라 위에 둥둥 뜨게 배치) */}
+    <div
+      className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-4 px-4 pt-8"
+      style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 2.5rem)' }}
+    >
+      {/* 타임스탬프와 태그 선택 */}
+      <TimestampOverlay selectedTagId={selectedTagId} className="w-full" />
+      <TagSelector selectedTagId={selectedTagId} onSelectTag={handleSelectTag} />
+      
+      {/* 촬영 버튼 */}
+      <CaptureButton onCapture={handleCapture} disabled={isCapturing} isCapturing={isCapturing} />
+      {error && <p className="text-xs text-red-600">{error.message}</p>}
+    </div>
 
-      {result && (
-        <PreviewModal
-          imageUrl={result.url}
-          onClose={reset}
-          onSave={handleSave}
-          onShare={handleShare}
-          isShareSupported={isShareSupported}
-          isSharing={isSharing}
-          shareError={shareError}
-        />
-      )}
-    </main>
-  );
+    {result && (
+      <PreviewModal
+        imageUrl={result.url}
+        onClose={reset}
+        onSave={handleSave}
+        onShare={handleShare}
+        isShareSupported={isShareSupported}
+        isSharing={isSharing}
+        shareError={shareError}
+      />
+    )}
+  </main>
+);
 }
